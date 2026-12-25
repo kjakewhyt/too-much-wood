@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#17231d">
+<title>Too Much Wood — First Person</title>
+<style>
+:root{--glass:rgba(15,23,20,.82);--edge:#ffffff30;--gold:#ffd477}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9db7bf;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;inset:0;pointer-events:none}.topbar{display:flex;justify-content:space-between;gap:8px;padding:12px}.glass{background:var(--glass);border:1px solid var(--edge);border-radius:13px;box-shadow:0 5px 22px #0004;backdrop-filter:blur(9px)}.logo{padding:9px 12px;font-weight:950;letter-spacing:.6px}.logo small{display:block;font-size:9px;color:#c3d0c8;letter-spacing:1.2px}.stats{padding:9px 12px;display:flex;gap:12px;font-size:13px;font-weight:850}.gold{color:var(--gold)}#goal{position:absolute;top:72px;left:50%;transform:translateX(-50%);padding:8px 13px;font-size:12px;text-align:center;white-space:nowrap}.bar{height:6px;background:#ffffff26;border-radius:9px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:var(--gold);width:0}#crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:21px;color:#fff;text-shadow:0 1px 4px #000;opacity:.8}#prompt{position:absolute;left:50%;top:58%;transform:translateX(-50%);padding:8px 12px;font-size:12px;white-space:nowrap}#toast{position:absolute;top:130px;left:50%;transform:translateX(-50%);padding:9px 13px;font-weight:800;font-size:13px;opacity:0;transition:opacity .2s}
+#controls{position:absolute;inset:auto 12px 12px;display:flex;align-items:end;justify-content:space-between;pointer-events:none}.stick-area{width:124px;height:124px;border-radius:50%;background:#101b1680;border:2px solid #ffffff60;position:relative;pointer-events:auto;touch-action:none}.stick{position:absolute;width:52px;height:52px;left:34px;top:34px;border-radius:50%;background:#d8ead6d9;border:2px solid white;box-shadow:0 3px 10px #0005}.actions{display:grid;grid-template-columns:repeat(2,minmax(68px,1fr));gap:7px;pointer-events:auto}.act{border:1px solid #ffffff55;border-radius:12px;background:#20382beF;color:white;font-weight:900;padding:11px 9px;min-height:48px;font-size:11px;touch-action:manipulation;box-shadow:0 4px 12px #0004}.act:active{transform:scale(.96)}
+#chop{width:82px;height:82px;border-radius:50%;font-size:13px;background:linear-gradient(145deg,#e4a84e,#9b4e25);border:3px solid #ffe0a0;box-shadow:0 0 0 4px #25180d88,0 8px 20px #0008;font-weight:1000}
+#intro{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(180deg,#070d0bdc,#101a18c9)}
+#intro .card{position:relative;overflow:hidden}
+#intro .scene-art{height:145px;border-radius:13px;margin:-3px -3px 17px;background:linear-gradient(#263b45,#101a1a 70%);position:relative;overflow:hidden}
+#intro .moon{position:absolute;width:48px;height:48px;border-radius:50%;background:#f1e7bd;right:18%;top:20px;box-shadow:0 0 32px #fff4}
+#intro .sleeping{position:absolute;left:50%;bottom:17px;width:105px;height:33px;border-radius:28px;background:#5e6d62;transform:translateX(-50%);animation:sleepBob 2s ease-in-out infinite}
+#intro .sleeping:before{content:'';position:absolute;width:34px;height:34px;border-radius:50%;background:#d4b28d;left:8px;top:-18px;box-shadow:0 0 0 5px #35453b}
+#intro .sleeping:after{content:'Z  z  Z';position:absolute;right:-25px;top:-35px;color:#f5e4a8;font-weight:900;animation:floatZ 2s ease-in-out infinite}
+@keyframes sleepBob{50%{transform:translateX(-50%) translateY(-4px)}}@keyframes floatZ{50%{transform:translateY(-9px);opacity:.45}}
+#dialogue{min-height:58px;font-size:15px;line-height:1.55;color:#f4eee1;font-weight:650}
+#intro .speaker{color:#f5d27b;font-size:11px;font-weight:950;letter-spacing:2px;margin-bottom:7px}
+#intro .big{margin-top:12px}.act.main{background:#a95e2b}#menu,#settings,#shop,#loading{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(#101a1a88,#101a1add)}.card{width:min(440px,94vw);max-height:88vh;overflow:auto;background:#19271f;border:1px solid #ffffff30;border-radius:21px;padding:23px;box-shadow:0 20px 70px #0009;text-align:center}h1{font-size:clamp(34px,8vw,52px);line-height:.95;margin:8px 0 12px;color:#f5d27b;text-shadow:0 4px 0 #74451f}h2{margin:4px 0 12px}p{color:#c8d6ca;font-size:13px;line-height:1.5}.big{width:100%;padding:14px;margin-top:9px;border:0;border-radius:12px;background:#82c76a;color:#142319;font-weight:1000;font-size:16px}.secondary{background:#354b3c;color:white}.close{position:fixed;right:18px;top:15px;background:#ffffff20;color:white;border:1px solid #ffffff44;border-radius:10px;padding:9px 12px;font-weight:850}.hidden{display:none!important}#settings label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;text-align:left}#settings input[type=range]{width:48%}.shoprow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid #ffffff20;text-align:left;font-size:12px}.shoprow button{background:#d39a45;border:0;border-radius:8px;padding:9px;font-weight:900;white-space:nowrap}.shoprow button:disabled{opacity:.4}.small{font-size:10px;color:#b9c9bd}
+@media(max-width:430px){.stats{gap:8px;font-size:11px;padding:8px}.stick-area{width:108px;height:108px}.stick{left:27px;top:27px}.act{padding:9px 7px;min-height:44px;font-size:10px}.logo{font-size:12px}#goal{top:68px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud" class="hidden">
+ <div class="topbar"><div class="logo glass">TOO MUCH WOOD<small>FIRST-PERSON WOODWORKS</small></div><div class="stats glass"><span>🪵 <b id="logs">0</b></span><span class="gold">🪙 <b id="coins">0</b></span></div></div>
+ <div id="goal" class="glass">BURN <b id="burned">0</b> / 1,000,000<div class="bar"><i id="progress"></i></div></div>
+ <div id="crosshair">＋</div><div id="prompt" class="glass">Look around and find a tree.</div><div id="toast" class="glass"></div>
+ <div id="controls"><div class="stick-area" id="stickArea"><div class="stick" id="stick"></div></div><div class="actions">
+ <button class="act" id="grab">✋ GRAB</button><button class="act" id="chop">⛏ PICKAXE</button>
+ <button class="act main" id="burn">🔥 BURN</button><button class="act" id="shopButton">💻 OPEN</button>
+ </div></div>
+</div>
+<div id="menu"><div class="card"><h1>TOO MUCH<br>WOOD</h1><p>A first-person woodland worksite. Chop trees, grab and carry logs, feed the fireplace, earn coins and upgrade your operation until you have burned one million logs.</p><button class="big" id="play">▶ ENTER THE YARD</button><button class="big secondary" id="openSettings">⚙ SETTINGS</button><p class="small">Original procedural 3D models • Touch controls • No external model downloads</p></div></div>
+<div id="settings" class="hidden"><button class="close" id="closeSettings">✕ CLOSE</button><div class="card"><h2>⚙ SETTINGS</h2><label>Look sensitivity <input id="sensitivity" type="range" min=".25" max="2.5" step=".05" value="1"><b id="sensValue">1.00×</b></label><label>Graphics quality <select id="quality"><option>High</option><option selected>Medium</option><option>Low</option></select></label><label>Invert look <input id="invert" type="checkbox"></label><button class="big secondary" id="backSettings">BACK</button></div></div>
+<div id="shop" class="hidden"><button class="close" id="closeShop">✕ CLOSE</button><div class="card"><h2>🏠 WORKSHOP UPGRADES</h2><p>Use the coins earned from burning wood.</p><div id="shopItems"></div></div></div>
+<div id="intro" class="hidden"><div class="card"><div class="scene-art"><div class="moon"></div><div class="sleeping"></div></div><div class="speaker">YOU</div><div id="dialogue"></div><button class="big" id="skipIntro">SKIP INTRO ▶</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=id=>document.getElementById(id);
+let scene,camera,renderer,clock,fire,fireLight,axe,heldLog=null;
+let yaw=0,pitch=0,lookSensitivity=1,invertLook=false,quality='Medium',playing=false;
+let move={x:0,y:0},keys={},touchLook=null,joyPointer=null,coins=0,carry=0,burned=0,axeLevel=1,bagLevel=1,trees=[],logs=[],flames=[],embers=[],lastChop=0,fireTimer=0;
+const upgrades=[['Hardened pickaxe','More effective chopping', 'axe',40],['Canvas log sling','Carry more logs','bag',55],['Workshop fireplace','Burn extra logs each action','fire',120],['Powered sawmill','Produces bonus logs over time','mill',220]];
+let fireLevel=0,millLevel=0,autoTime=0;
+const mat=(c,r=.82,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+function mesh(geo,material,parent=scene){const o=new THREE.Mesh(geo,material);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function box(parent,w,h,d,m,x,y,z){const o=mesh(new THREE.BoxGeometry(w,h,d),m,parent);o.position.set(x,y,z);return o}
+function cylinder(parent,rt,rb,h,m,x,y,z,n=16){const o=mesh(new THREE.CylinderGeometry(rt,rb,h,n),m,parent);o.position.set(x,y,z);return o}
+function makeTree(x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const bark=mat('#60402b'),bark2=mat('#795137'),leaf=mat('#345c38'),leaf2=mat('#456e3e');
+ const trunk=cylinder(g,.28,.42,3.8,bark,0,1.9,0,14);
+ for(let i=0;i<7;i++){const branch=cylinder(g,.07,.14,1.35,bark2,(Math.sin(i*2.4))*.45,2.3+i*.12,(Math.cos(i*2.4))*.45,8);branch.rotation.z=(i%2?-.7:.7);branch.rotation.x=.35}
+ for(let i=0;i<5;i++){const crown=mesh(new THREE.IcosahedronGeometry(1.35-i*.09,1),i%2?leaf:leaf2,g);crown.position.set(Math.sin(i*2.1)*.38,3.65+i*.48,Math.cos(i*2.1)*.38);crown.scale.set(1.1,.92,1.05)}
+ g.userData={health:4};trees.push(g);return g;
+}
+function makeLog(x,y,z){
+ const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
+ const wood=mat('#8b542d'),cut=mat('#d6a36b'),ring=mat('#a97645');
+ const body=cylinder(g,.24,.24,1.55,wood,0,0,0,18);body.rotation.z=Math.PI/2;
+ for(const s of [-.79,.79]){const end=mesh(new THREE.CircleGeometry(.24,18),cut,g);end.rotation.y=Math.PI/2;end.position.x=s;for(let r=0;r<3;r++){const line=mesh(new THREE.TorusGeometry(.055+r*.055,.008,4,20),ring,g);line.rotation.y=Math.PI/2;line.position.x=s*1.002}}
+ g.userData={isLog:true};logs.push(g);return g;
+}
+function makeAxe(){
+ axe=new THREE.Group();
+ const handle=mesh(new THREE.CylinderGeometry(.045,.065,.9,14),mat('#79502f'),axe);handle.rotation.z=-.22;handle.position.set(.34,-.32,-.72);
+ const grip=mesh(new THREE.CylinderGeometry(.06,.06,.24,14),mat('#30251f'),axe);grip.rotation.z=-.22;grip.position.set(.39,-.69,-.72);
+ const steel=mat('#aebbc0',.24,.88),edge=mat('#dce4e5',.18,.92);
+ const head=mesh(new THREE.BoxGeometry(.58,.16,.16),steel,axe);head.position.set(.06,-.015,-.72);head.rotation.z=-.12;
+ const spike=mesh(new THREE.ConeGeometry(.105,.38,8),edge,axe);spike.rotation.z=-Math.PI/2-.12;spike.position.set(-.39,-.015,-.72);spike.scale.set(1,.75,.8);
+ const poll=mesh(new THREE.BoxGeometry(.2,.22,.19),steel,axe);poll.position.set(.36,-.015,-.72);
+ const collar=mesh(new THREE.TorusGeometry(.085,.025,8,16),mat('#4a3829',.55),axe);collar.rotation.z=Math.PI/2-.22;collar.position.set(.34,-.25,-.72);
+ axe.position.set(.55,-.48,-.9);axe.rotation.set(-.2,.1,-.2);camera.add(axe);
+}
+function makeHouse(){
+ const wall=mat('#b9a17b'),wood=mat('#67442c'),trim=mat('#392c22'),roofmat=mat('#493a32'),glass=mat('#83b8bd',.2);
+ const h=new THREE.Group();h.position.set(-9,0,-12);scene.add(h);
+ // Open-front shell: the doorway is a real opening, so the furnished interior can be seen.
+ box(h,10,.22,8,mat('#76583d'),0,.12,0);
+ box(h,.22,5.2,8,wall,-4.9,2.7,0);box(h,.22,5.2,8,wall,4.9,2.7,0);
+ box(h,10,5.2,.22,wall,0,2.7,-3.9);
+ box(h,4.05,5.2,.22,wall,-2.975,2.7,3.9);box(h,4.05,5.2,.22,wall,2.975,2.7,3.9);
+ box(h,1.9,2.15,.22,wall,0,4.225,3.9);
+ // timber framing and visible door trim
+ for(const x of [-4.7,-2,2,4.7])box(h,.22,5.2,.25,wood,x,2.6,4.08);
+ for(const y of [.25,2.55,5])box(h,10.1,.2,.25,wood,0,y,4.08);
+ // Gable roof: the two panels slope UP toward the middle, leaving proper headroom inside.
+ const roofL=mesh(new THREE.BoxGeometry(6.1,.28,9.2),roofmat,h);roofL.position.set(-1.52,6.12,0);roofL.rotation.z=.55;
+ const roofR=mesh(new THREE.BoxGeometry(6.1,.28,9.2),roofmat,h);roofR.position.set(1.52,6.12,0);roofR.rotation.z=-.55;
+ // Front windows
+ for(const x of [-3.2,3.2]){box(h,1.5,1.5,.12,trim,x,3.3,4.15);box(h,1.27,1.27,.08,glass,x,3.3,4.23);box(h,.09,1.35,.1,wood,x,3.3,4.29);box(h,1.35,.09,.1,wood,x,3.3,4.29)}
+ // Interior furniture: bed, rug, shelves, desk and usable computer.
+ const floor=mat('#8a6948'),fabric=mat('#526d75'),blanket=mat('#a9b7a1'),dark=mat('#262d2b'),screen=mat('#65b8c3',.25);
+ box(h,3.8,.06,2.4,mat('#8d6746'),0,.25,-.5);
+ box(h,2.2,.42,3,floor,-2.7,.48,-1.7);box(h,2.05,.22,2.8,fabric,-2.7,.79,-1.7);box(h,2.05,.22,.65,blanket,-2.7,.93,-2.65);box(h,.8,.35,.6,mat('#e4d8bd'),-2.7,.98,-2.75);
+ // Desk and computer on right side, facing the entrance
+ box(h,2.5,.16,1.05,wood,2.35,1.45,-.25);for(const x of [1.3,3.4])box(h,.13,1.35,.13,trim,x,.75,-.25);
+ box(h,1.15,.82,.12,dark,2.35,1.95,-.55);box(h,1.02,.68,.04,screen,2.35,1.96,-.47);
+ box(h,.65,.06,.38,mat('#333b3b'),2.35,1.5,.05);
+ // chair
+ box(h,.8,.15,.8,wood,2.35,.7,.9);box(h,.8,.9,.15,wood,2.35,1.15,1.25);
+ // shelves and lantern
+ box(h,2.1,.13,.55,wood,-2.8,2.6,3.45);for(let i=0;i<4;i++)box(h,.28,.38,.28,mat(i%2?'#8c4b2d':'#526b58'),-3.5+i*.48,2.85,3.45);
+ const lamp=mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshStandardMaterial({color:'#ffd58b',emissive:'#ff9d36',emissiveIntensity:1.4}),h);lamp.position.set(3.3,2.1,-.4);
+ // Porch lintel and posts
+ for(const x of [-4,4])cylinder(h,.12,.15,3.2,wood,x,1.6,5.1,10);
+ box(h,10,.25,2,wood,0,3.35,5.05);
+ // chimney
+ box(h,1,3,1,mat('#786c60'),3.2,6.5,-1.5);
+}
+function makeFireplace(){
+ const stone=mat('#77766d'),dark=mat('#171816'),brick=mat('#8c4c35');
+ box(scene,3.8,2.2,1.5,stone,0,1.1,-5.8);
+ box(scene,2.55,1.55,.16,dark,0,.85,-5.0);
+ for(let i=0;i<4;i++)box(scene,.75,.18,.22,brick,-1.25+i*.83,1.8,-4.98);
+ const grate=box(scene,1.7,.13,.65,mat('#333b3d',.35,.8),0,.28,-5.02);
+ for(let i=0;i<3;i++){const log=mesh(new THREE.CylinderGeometry(.13,.13,1.65,12),mat('#55351f'),scene);log.rotation.z=Math.PI/2;log.position.set(0,.42+i*.1,-5.15+(i%2)*.25)}
+ fire=new THREE.Group();fire.position.set(0,.42,-5.05);scene.add(fire);
+ for(let i=0;i<6;i++){const f=mesh(new THREE.ConeGeometry(.17+Math.random()*.13,.7+Math.random()*.65,7),new THREE.MeshBasicMaterial({color:i%2?'#ff9b28':'#ff4c16',transparent:true,opacity:.88}),fire);f.position.set((Math.random()-.5)*.75,.45+Math.random()*.45,(Math.random()-.5)*.25);flames.push(f)}
+ fireLight=new THREE.PointLight('#ff762b',3.2,13);fireLight.position.set(0,1.4,-4.2);scene.add(fireLight);
+}
+function setup(){
+ scene=new THREE.Scene();scene.background=new THREE.Color('#9eb9c2');scene.fog=new THREE.Fog('#9eb9c2',35,105);
+ camera=new THREE.PerspectiveCamera(76,innerWidth/innerHeight,.08,180);camera.position.set(0,1.72,7);scene.add(camera);
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,quality==='Low'?1:quality==='Medium'?1.35:1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=quality!=='Low';renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$('game').appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight('#e5f4ff','#514735',1.5));const sun=new THREE.DirectionalLight('#fff0d4',2.4);sun.position.set(-18,28,14);sun.castShadow=true;sun.shadow.mapSize.set(quality==='Low'?512:1536,quality==='Low'?512:1536);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;scene.add(sun);
+ const ground=mesh(new THREE.PlaneGeometry(180,180),mat('#526b42'),scene);ground.rotation.x=-Math.PI/2;ground.position.y=-.06;
+ // layered grass tufts and a dirt path
+ for(let i=0;i<180;i++){let x=(Math.random()-.5)*75,z=(Math.random()-.5)*75;if(Math.abs(x)<3&&z>0&&z<9)continue;const tuft=mesh(new THREE.ConeGeometry(.12,.35,5),mat(i%2?'#6e854c':'#82965b'),scene);tuft.position.set(x,.12,z);tuft.rotation.z=Math.random()*.4}
+ const path=mesh(new THREE.PlaneGeometry(5,42),mat('#8c7755'),scene);path.rotation.x=-Math.PI/2;path.position.set(-2.5,.005,-9);
+ makeHouse();makeFireplace();
+ // workshop shed and detailed workbench
+ box(scene,5,3.3,4,mat('#78553a'),9,1.65,-11);const shedRoof=mesh(new THREE.ConeGeometry(4.2,2.2,4),mat('#55453a'),scene);shedRoof.position.set(9,4.3,-11);shedRoof.rotation.y=Math.PI/4;
+ box(scene,3,.8,1.2,mat('#68462d'),9,.6,-7.8);box(scene,1.5,1.1,.08,mat('#1e292c'),9,1.5,-8.35);box(scene,1.3,.85,.04,mat('#4b9eaa',.25),9,1.5,-8.29);
+ for(let i=0;i<28;i++){let a=Math.random()*Math.PI*2,r=12+Math.random()*27;makeTree(Math.cos(a)*r,Math.sin(a)*r-10)}
+ for(let i=0;i<18;i++){let x=(Math.random()-.5)*48,z=-10-Math.random()*42;const rock=mesh(new THREE.DodecahedronGeometry(.3+Math.random()*.5,0),mat('#74776e'),scene);rock.position.set(x,.18,z);rock.scale.y=.6}
+ makeAxe();clock=new THREE.Clock();window.addEventListener('resize',resize);resize();animate();
+}
+function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
+function toast(s){$('toast').textContent=s;$('toast').style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.opacity=0,1500)}
+function updateUI(){$('logs').textContent=carry;$('coins').textContent=coins.toLocaleString();$('burned').textContent=burned.toLocaleString();$('progress').style.width=Math.min(100,burned/1000000*100)+'%'}
+function forward(){return new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw))}
+function nearestTree(){let best=null,dist=4.2;for(const t of trees){const d=t.position.distanceTo(camera.position);if(d<dist){dist=d;best=t}}return best}
+function chop(){if(!playing)return;const t=nearestTree();if(!t){toast('Get closer to a tree and face it.');return}const now=performance.now();if(now-lastChop<650)return;lastChop=now;t.userData.health--;t.userData.hitAt=now;t.userData.shake=true;axe.userData.swingStart=now;if(t.userData.health<=0){t.userData.falling=true;t.userData.fallStart=now;toast('Tree breaking!');}else toast('Chop! '+t.userData.health+' hits left.');}
+function grab(){if(!playing)return;if(heldLog){const dropped=heldLog;camera.remove(dropped);scene.add(dropped);dropped.position.set(camera.position.x+forward().x*.95,.35,camera.position.z+forward().z*.95);logs.push(dropped);heldLog=null;carry=0;toast('Log dropped.');updateUI();return}let best=null,d=3;for(const l of logs){const q=l.position.distanceTo(camera.position);if(q<d){d=q;best=l}}if(!best){toast('No log close enough to grab.');return}if(carry>=bagLevel*4){toast('Your log sling is full.');return}logs=logs.filter(x=>x!==best);heldLog=best;heldLog.position.set(camera.position.x+forward().x*.9,.8,camera.position.z+forward().z*.9);heldLog.rotation.set(0,0,Math.PI/2);carry=1;camera.add(heldLog);heldLog.position.set(.48,-.45,-.8);toast('Log grabbed. Carry it to the fireplace.');updateUI()}
+function burn(){if(!playing)return;const target=new THREE.Vector3(0,0,-5.1);if(camera.position.distanceTo(target)>5){toast('Walk up to the fireplace first.');return}if(!heldLog&&!carry){toast('Grab a log first.');return}if(heldLog){camera.remove(heldLog);scene.add(heldLog);heldLog.position.set(0,.4,-5.4);heldLog=null;carry=0}else carry=0;const n=fireLevel?Math.min(1+fireLevel,5):1;burned+=n;coins+=n;fire.scale.setScalar(1+Math.random()*.2);fireLight.intensity=3+Math.random()*2;toast('Wood added to the fire! +'+n+' coins');updateUI()}
+function nearComputer(){const desk=new THREE.Vector3(-9+2.35,0,-12-.25);return camera.position.distanceTo(desk)<4.2}
+function buildShop(){const items={axe:axeLevel,bag:bagLevel,fire:fireLevel,mill:millLevel};$('shopItems').innerHTML='';upgrades.forEach(([name,desc,key,base])=>{const lv=items[key],price=base*(lv+1),row=document.createElement('div');row.className='shoprow';const info=document.createElement('div');info.innerHTML='<b>'+name+'</b><br><span class="small">'+desc+' · Lv '+lv+'</span>';const b=document.createElement('button');b.textContent='🪙 '+price;b.disabled=coins<price||(key==='fire'&&lv>=4)||(key==='mill'&&lv>=4);b.onclick=()=>{if(coins<price)return;coins-=price;if(key==='axe')axeLevel++;if(key==='bag')bagLevel++;if(key==='fire')fireLevel++;if(key==='mill')millLevel++;buildShop();updateUI();toast(name+' upgraded!')};row.append(info,b);$('shopItems').append(row)})}
+function stopMove(){move.x=0;move.y=0;$('stick').style.transform='translate(0,0)';joyPointer=null}
+function movePlayer(dt){let x=move.x+(keys.KeyD?1:0)-(keys.KeyA?1:0),z=move.y+(keys.KeyS?1:0)-(keys.KeyW?1:0);const len=Math.hypot(x,z);if(len>.05){x/=Math.max(1,len);z/=Math.max(1,len);const f=forward(),right=new THREE.Vector3(-f.z,0,f.x);camera.position.addScaledVector(right,x*dt*4.2);camera.position.addScaledVector(f,-z*dt*4.2);camera.position.x=THREE.MathUtils.clamp(camera.position.x,-48,48);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-55,35)}}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock?clock.getDelta():.016,.05),now=performance.now();if(playing){movePlayer(dt);if(heldLog)heldLog.position.set(.48,-.45,-.8);
+ if(axe?.userData.swingStart){const t=(now-axe.userData.swingStart)/330;if(t<1){axe.rotation.x=-.2-Math.sin(t*Math.PI)*1.25;axe.rotation.z=-.2+Math.sin(t*Math.PI)*.18}else{axe.rotation.x=-.2;axe.rotation.z=-.2;axe.userData.swingStart=0}}
+ for(const t of [...trees]){if(t.userData.falling){const k=Math.min(1,(now-t.userData.fallStart)/950);t.rotation.z=Math.sin(t.userData.fallDir||1)*k*1.48;t.position.y=-k*.4;if(k>=1){const p=t.position.clone();scene.remove(t);trees=trees.filter(v=>v!==t);makeLog(p.x,.32,p.z);makeLog(p.x+.7,.32,p.z+.35);toast('Tree felled! Grab the logs.')}}else if(t.userData.shake){const k=(now-t.userData.hitAt)/220;if(k<1)t.rotation.z=Math.sin(k*Math.PI*8)*.035;else{t.rotation.z=0;t.userData.shake=false}}}
+ fireTimer+=dt;flames.forEach((f,i)=>{f.scale.y=.75+Math.random()*.65;f.position.x+=(Math.random()-.5)*.012;f.rotation.y+=dt*(i+1)*.4});fireLight.intensity=3+Math.sin(now*.009)*.5;if(millLevel){autoTime+=dt;if(autoTime>Math.max(3,13-millLevel*2)){autoTime=0;const p=camera.position.clone().add(new THREE.Vector3((Math.random()-.5)*5,0,-5));makeLog(p.x,.3,p.z)}}}if(renderer)renderer.render(scene,camera)}
+const introLine='I went to sleep and suddenly woke up here. I realized I needed to burn all of these logs to escape and return home.';
+let introTimer=null;
+function finishIntro(){clearInterval(introTimer);$('intro').classList.add('hidden');playing=true;$('hud').classList.remove('hidden');toast('Use the left stick to move. Drag the screen to look around.');}
+function showIntro(){if(!scene)setup();$('menu').classList.add('hidden');$('intro').classList.remove('hidden');$('dialogue').textContent='';let i=0;clearInterval(introTimer);introTimer=setInterval(()=>{i++;$('dialogue').textContent=introLine.slice(0,i);if(i>=introLine.length)clearInterval(introTimer)},34);}
+function start(){showIntro()}
+$('skipIntro').onclick=finishIntro;
+$('play').onclick=start;$('openSettings').onclick=()=>$('settings').classList.remove('hidden');$('closeSettings').onclick=()=>$('settings').classList.add('hidden');$('backSettings').onclick=()=>$('settings').classList.add('hidden');$('sensitivity').oninput=e=>{lookSensitivity=+e.target.value;$('sensValue').textContent=lookSensitivity.toFixed(2)+'×'};$('invert').onchange=e=>invertLook=e.target.checked;$('quality').onchange=e=>{quality=e.target.value;if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio,quality==='Low'?1:quality==='Medium'?1.35:1.7));renderer.shadowMap.enabled=quality!=='Low'}};
+$('grab').onclick=e=>{e.stopPropagation();stopMove();grab()};$('chop').onclick=e=>{e.stopPropagation();stopMove();chop()};$('burn').onclick=e=>{e.stopPropagation();stopMove();burn()};$('shopButton').onclick=e=>{e.stopPropagation();stopMove();if(!nearComputer()){toast('Go inside the house and use the computer.');return}buildShop();$('shop').classList.remove('hidden')};$('closeShop').onclick=()=>$('shop').classList.add('hidden');
+const area=$('stickArea'),knob=$('stick');function joyUpdate(e){const r=area.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=37,len=Math.hypot(dx,dy),k=len>max?max/len:1;const ax=dx*k,ay=dy*k;knob.style.transform=`translate(${ax}px,${ay}px)`;move.x=ax/max;move.y=ay/max}
+area.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();joyPointer=e.pointerId;area.setPointerCapture(e.pointerId);joyUpdate(e)});area.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)joyUpdate(e)});area.addEventListener('pointerup',e=>{if(e.pointerId===joyPointer)stopMove()});area.addEventListener('pointercancel',stopMove);
+const game=$('game');game.addEventListener('pointerdown',e=>{if(!playing||e.target.closest('button')||e.target.closest('#controls'))return;touchLook={id:e.pointerId,x:e.clientX,y:e.clientY};game.setPointerCapture(e.pointerId)});game.addEventListener('pointermove',e=>{if(!touchLook||touchLook.id!==e.pointerId)return;const dx=e.clientX-touchLook.x,dy=e.clientY-touchLook.y;touchLook.x=e.clientX;touchLook.y=e.clientY;yaw-=dx*.004*lookSensitivity;pitch-=dy*.004*lookSensitivity*(invertLook?-1:1);pitch=THREE.MathUtils.clamp(pitch,-1.25,1.25);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0)});function endLook(e){if(touchLook&&touchLook.id===e.pointerId)touchLook=null}game.addEventListener('pointerup',endLook);game.addEventListener('pointercancel',endLook);
+window.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')grab();if(e.code==='Space')chop()});window.addEventListener('keyup',e=>keys[e.code]=false);
+</script>
+</body></html>
